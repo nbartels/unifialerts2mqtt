@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "unifialerts2mqtt"
+version = "0.1.0"
+description = "Webhook service that forwards UniFi alert payloads to MQTT"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+authors = [
+  {name = "Viego"}
+]
+dependencies = [
+  "fastapi>=0.110,<0.114",
+  "uvicorn[standard]>=0.24,<0.29",
+  "paho-mqtt>=1.6,<2.0",
+  "PyYAML>=6.0,<7.0"
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=7.4"
+]
+
+[project.scripts]
+unifialerts2mqtt = "unifialerts2mqtt.__main__:main"
+
+[tool.setuptools]
+packages = ["unifialerts2mqtt"]
