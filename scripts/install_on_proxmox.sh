@@ -76,28 +76,43 @@ write_config() {
   mkdir -p "${LOG_DIR}"
   export CONFIG_PATH LISTEN_HOST LISTEN_PORT LOG_FILE MQTT_HOST MQTT_PORT MQTT_USERNAME MQTT_PASSWORD MQTT_BASE_TOPIC
   python3 - <<'PY'
-import json
 import os
 from pathlib import Path
 
-config = {
-    "listen": {
-        "host": os.environ["LISTEN_HOST"],
-        "port": int(os.environ["LISTEN_PORT"]),
-    },
-    "log_file": os.environ["LOG_FILE"],
-    "mqtt": {
-        "host": os.environ["MQTT_HOST"],
-        "port": int(os.environ["MQTT_PORT"]),
-        "username": os.environ["MQTT_USERNAME"] or None,
-        "password": os.environ["MQTT_PASSWORD"] or None,
-        "base_topic": os.environ["MQTT_BASE_TOPIC"],
-    },
-}
-Path(os.environ["CONFIG_PATH"]).write_text(
-    json.dumps(config, indent=2),
-    encoding="utf-8",
+def yaml_str(value: str | None) -> str:
+    if value is None:
+        return "null"
+    escaped = value.replace("'", "''")
+    return f"'{escaped}'"
+
+listen_host = os.environ["LISTEN_HOST"]
+listen_port = int(os.environ["LISTEN_PORT"])
+log_file = os.environ["LOG_FILE"]
+mqtt_host = os.environ["MQTT_HOST"]
+mqtt_port = int(os.environ["MQTT_PORT"])
+mqtt_username = os.environ["MQTT_USERNAME"] or None
+mqtt_password = os.environ["MQTT_PASSWORD"] or None
+mqtt_base_topic = os.environ["MQTT_BASE_TOPIC"]
+
+yaml_content = "\n".join(
+    [
+        "listen:",
+        f"  host: {yaml_str(listen_host)}",
+        f"  port: {listen_port}",
+        "",
+        f"log_file: {yaml_str(log_file)}",
+        "",
+        "mqtt:",
+        f"  host: {yaml_str(mqtt_host)}",
+        f"  port: {mqtt_port}",
+        f"  username: {yaml_str(mqtt_username)}",
+        f"  password: {yaml_str(mqtt_password)}",
+        f"  base_topic: {yaml_str(mqtt_base_topic)}",
+        "",
+    ]
 )
+
+Path(os.environ["CONFIG_PATH"]).write_text(yaml_content, encoding="utf-8")
 PY
 }
 

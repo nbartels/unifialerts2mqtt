@@ -36,6 +36,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         parser.error(str(exc))
 
     _configure_logging(config.log_file)
+    _log_config(config, args.config)
     app = create_app(config)
 
     server_config = uvicorn.Config(
@@ -59,6 +60,27 @@ def _configure_logging(log_file: Path) -> None:
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
         handlers=handlers,
         force=True,
+    )
+
+
+def _log_config(config: AppConfig, source_path: Path) -> None:
+    logger = logging.getLogger("unifialerts2mqtt.config")
+    resolved_path = source_path.expanduser().resolve()
+    logger.info("Loaded configuration from %s (exists=%s)", resolved_path, resolved_path.exists())
+    logger.info(
+        "Effective config: listen=%s:%s log_file=%s",
+        config.listen.host,
+        config.listen.port,
+        config.log_file,
+    )
+    logger.info(
+        "Effective MQTT config: host=%s port=%s username=%s password_set=%s base_topic=%s raw_topic=%s",
+        config.mqtt.host,
+        config.mqtt.port,
+        bool(config.mqtt.username),
+        bool(config.mqtt.password),
+        config.mqtt.base_topic,
+        config.mqtt.raw_topic,
     )
 
 
