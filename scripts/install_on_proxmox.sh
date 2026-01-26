@@ -117,7 +117,7 @@ PY
 }
 
 create_service_unit() {
-  cat <<'SERVICE' > "${UNIT_FILE}"
+  cat <<SERVICE > "${UNIT_FILE}"
 [Unit]
 Description=UniFi Alerts Webhook zu MQTT Dienst
 After=network-online.target
